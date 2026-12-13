@@ -352,6 +352,13 @@ input,select,textarea{font-size:16px;min-width:0}
 .records-table th:nth-child(1),.records-table td:nth-child(1){width:36%}
 .records-table th,.records-table td{white-space:normal;overflow-wrap:break-word;padding:11px 12px;font-size:14px;line-height:1.35;vertical-align:middle}
 .records-table td:nth-child(1){font-weight:800}
+
+/* ===== records as plain text ===== */
+.records-text{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 16px}
+.record-line{padding:12px 0;border-bottom:1px solid var(--line)}
+.record-line:last-child{border-bottom:0}
+.record-line b{display:block;font-size:15px;margin-bottom:3px}
+.record-line span{color:var(--muted);font-size:14px;line-height:1.45;overflow-wrap:break-word}
 </style>
 </head>
 <body>
@@ -770,9 +777,9 @@ function viewAllRounders(){
  ${statsTable([["#"],["Player"],["Points",1],["Runs",1],["HS",1],["Wkts",1],["Best",1],["Fielding",1]],rows,"allround-table")}</section>`;
 }
 function viewRecords(){
- const rows=records().map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("");
+ const rows=records().map(r=>`<div class="record-line"><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join("");
  return `<section><h2><span class="bar"></span>Tournament Records</h2><div class="hint">Auto-identified from saved scorecards.</div>
- ${tableHTML([["Record"],["Holder"]],rows,"records-table")}</section>`;
+ <div class="records-text">${rows}</div></section>`;
 }
 function leaderCard(icon,title,p,val,sub){
  return `<div class="card"><div class="cap"><div class="ico">${icon}</div><div class="who"><div class="dim">${title}</div><b>${p?pname(p.name):"—"}</b><div class="dim">${p?esc(teamName(p.team))+(sub?" · "+sub:""):""}</div></div><div class="val">${val}</div></div></div>`;
