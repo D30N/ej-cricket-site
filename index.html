@@ -228,6 +228,22 @@ input,select,textarea{font-size:16px;min-width:0}
 .team-name-btn .tn{font-size:17px;font-weight:900;line-height:1.35;overflow-wrap:break-word}
 .team-name-btn .tp{font-size:11px;color:var(--gold);font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:5px}
 .team-name-btn .tc{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ===== stats tables: readable names, sideways scroll for the rest ===== */
+.bat-table .scroll,.bowl-table .scroll,.team-table .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bat-table table{min-width:820px}
+.bowl-table table{min-width:860px}
+.team-table table{min-width:700px}
+.bat-table th,.bat-table td,.bowl-table th,.bowl-table td,.team-table th,.team-table td{display:table-cell;padding:10px 12px;font-size:14px;white-space:nowrap;text-align:center}
+.bat-table th:nth-child(2),.bowl-table th:nth-child(2),.team-table th:nth-child(1){text-align:left}
+.bat-table td:nth-child(2),.bowl-table td:nth-child(2){text-align:left;min-width:190px;white-space:normal;line-height:1.4}
+.team-table td:nth-child(1){text-align:left;min-width:190px;white-space:normal;line-height:1.4}
+.bat-table .pname,.bowl-table .pname{white-space:nowrap;font-size:15px}
+.bat-table td .dim,.bowl-table td .dim{white-space:nowrap}
+.bat-table th:nth-child(1),.bat-table td:nth-child(1),.bowl-table th:nth-child(1),.bowl-table td:nth-child(1){position:sticky;left:0;width:42px;min-width:42px;background:var(--card);z-index:2}
+.bat-table th:nth-child(2),.bat-table td:nth-child(2),.bowl-table th:nth-child(2),.bowl-table td:nth-child(2){position:sticky;left:42px;background:var(--card);z-index:2;box-shadow:6px 0 8px -6px rgba(0,0,0,.45)}
+.team-table th:nth-child(1),.team-table td:nth-child(1){position:sticky;left:0;background:var(--card);z-index:2;box-shadow:6px 0 8px -6px rgba(0,0,0,.45)}
+.bat-table tr.lead td:nth-child(1),.bat-table tr.lead td:nth-child(2),.bowl-table tr.lead td:nth-child(1),.bowl-table tr.lead td:nth-child(2){background:var(--card2)}
 </style>
 </head>
 <body>
