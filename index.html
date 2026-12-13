@@ -743,9 +743,9 @@ function viewTeams(){
 }
 function viewPlayers(){
  const bat={};battingAgg().forEach(p=>bat[p.name]=p);const bowl={};bowlingAgg().forEach(p=>bowl[p.name]=p);
- const rows=allPlayers().map(n=>{const b=bat[n],w=bowl[n];return `<tr><td>${pname(n)}</td><td>${esc(teamName(playerTeam(n)))}</td><td class="num">${b?b.runs:0}</td><td class="num">${b?b.hs+(b.hsNo?"*":""):"—"}</td><td class="num">${w?w.wickets:0}</td><td class="num">${w?w.best:"—"}</td></tr>`;}).join("");
+ const rows=allPlayers().map(n=>{const b=bat[n],w=bowl[n];return `<tr><td>${pname(n)}<div class="dim" style="opacity:.65;font-size:12px;margin-top:2px">${esc(teamName(playerTeam(n)))}</div></td><td class="num">${b?b.runs:0}</td><td class="num">${b?b.hs+(b.hsNo?"*":""):"—"}</td><td class="num">${w?w.wickets:0}</td><td class="num">${w?w.best:"—"}</td></tr>`;}).join("");
  return `<section><h2><span class="bar"></span>Players</h2><div class="hint">Tap a player for the full profile.</div>
- ${tableHTML([["Player"],["Team"],["Runs",1],["HS",1],["Wkts",1],["Best",1]],rows)}</section>`;
+ ${tableHTML([["Player"],["Runs",1],["HS",1],["Wkts",1],["Best",1]],rows)}</section>`;
 }
 
 /* ===== STATS DASHBOARD HELPERS ===== */
