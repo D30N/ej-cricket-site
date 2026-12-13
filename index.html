@@ -708,9 +708,9 @@ function matchesPlayed(name){
  return completed().filter(m=>m.innings.some(inn=>inn.batting.some(b=>b.name===name)||(inn.yetToBat||[]).includes(name)||inn.bowling.some(b=>b.name===name))).length;
 }
 function viewBatting(){
- const rows=battingAgg().sort((a,b)=>b.runs-a.runs||b.sr-a.sr).map(p=>`<tr><td>${pname(p.name)}</td><td class="num">${matchesPlayed(p.name)}</td><td class="num pts">${p.runs}</td><td class="num">${fmt(p.avg)}</td><td class="num">${fmt(p.sr)}</td><td class="num">${p.fours}</td><td class="num">${p.sixes}</td><td class="num">${p.hs}${p.hsNo?"*":""}</td><td class="num">${p.no}</td><td class="num">${p.balls}</td><td class="num">${p.fifties}</td><td class="num">${p.hundreds}</td><td class="num">${p.ducks}</td></tr>`).join("");
- return `<section><h2><span class="bar"></span>Batting Statistics</h2><div class="hint">Most runs. Scroll sideways for average, strike rate, boundaries and more.</div>
- ${tableHTML([["Player"],["Matches",1],["Runs",1],["Avg",1],["SR",1],["4s",1],["6s",1],["HS",1],["NO",1],["Balls",1],["50s",1],["100s",1],["Ducks",1]],rows,"bat-table cb-table")}</section>`;
+ const rows=battingAgg().sort((a,b)=>b.runs-a.runs||b.sr-a.sr).map(p=>`<tr><td>${pname(p.name)}</td><td class="num">${matchesPlayed(p.name)}</td><td class="num pts">${p.runs}</td><td class="num">${fmt(p.avg)}</td><td class="num">${fmt(p.sr)}</td><td class="num">${p.fours}</td><td class="num">${p.sixes}</td><td class="num">${p.hs}${p.hsNo?"*":""}</td></tr>`).join("");
+ return `<section><h2><span class="bar"></span>Batting Statistics</h2><div class="hint">Most runs, average, strike rate, boundaries and high score.</div>
+ ${tableHTML([["Player"],["Matches",1],["Runs",1],["Avg",1],["SR",1],["4s",1],["6s",1],["High Score",1]],rows,"bat-table cb-table")}</section>`;
 }
 function viewBowling(){
  const rows=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ).map(p=>`<tr><td>${pname(p.name)}</td><td class="num">${matchesPlayed(p.name)}</td><td class="num">${p.overs}</td><td class="num pts">${p.wickets}</td><td class="num">${p.wickets?fmt(p.avg):"—"}</td><td class="num">${fmt(p.econ)}</td><td class="num">${p.wickets?fmt(p.sr,1):"—"}</td><td class="num">${p.best}</td><td class="num">${p.maidens}</td><td class="num">${p.runs}</td><td class="num">${p.h3}</td><td class="num">${p.h4}</td><td class="num">${p.h5}</td></tr>`).join("");
