@@ -345,6 +345,13 @@ input,select,textarea{font-size:16px;min-width:0}
 
 /* ===== never hide stats columns on mobile ===== */
 .cb-table th:nth-child(n),.cb-table td:nth-child(n){display:table-cell!important}
+
+/* ===== neat records table ===== */
+.records-table{overflow-x:hidden}
+.records-table table{width:100%;min-width:0;table-layout:fixed}
+.records-table th:nth-child(1),.records-table td:nth-child(1){width:36%}
+.records-table th,.records-table td{white-space:normal;overflow-wrap:break-word;padding:11px 12px;font-size:14px;line-height:1.35;vertical-align:middle}
+.records-table td:nth-child(1){font-weight:800}
 </style>
 </head>
 <body>
@@ -765,7 +772,7 @@ function viewAllRounders(){
 function viewRecords(){
  const rows=records().map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("");
  return `<section><h2><span class="bar"></span>Tournament Records</h2><div class="hint">Auto-identified from saved scorecards.</div>
- ${tableHTML([["Record"],["Holder"]],rows)}</section>`;
+ ${tableHTML([["Record"],["Holder"]],rows,"records-table")}</section>`;
 }
 function leaderCard(icon,title,p,val,sub){
  return `<div class="card"><div class="cap"><div class="ico">${icon}</div><div class="who"><div class="dim">${title}</div><b>${p?pname(p.name):"—"}</b><div class="dim">${p?esc(teamName(p.team))+(sub?" · "+sub:""):""}</div></div><div class="val">${val}</div></div></div>`;
