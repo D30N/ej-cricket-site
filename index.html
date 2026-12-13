@@ -366,6 +366,8 @@ input,select,textarea{font-size:16px;min-width:0}
 
 .datelines .loc{color:#f5f1e8}
 html[data-theme="light"] .datelines .loc{color:#44586e}
+
+.role-badge{vertical-align:2px;margin-left:2px}
 </style>
 </head>
 <body>
@@ -728,7 +730,7 @@ function viewTeams(){
   const list=squad.length?`<ul class="squad-list">${squad.map((pl,i)=>{
    const b=bat[pl.name],w=bowl[pl.name];
    const stat=(b||w)?`${b?b.runs+" runs":""}${b&&w?" · ":""}${w?w.wickets+" wkts":""}`:"";
-   return `<li><span class="sno">${i+1}</span><span class="sname">${pname(pl.name)}</span>${pl.role?`<span class="role-badge">${esc(pl.role)}</span>`:""}<span class="sstat">${stat}</span></li>`;
+   return `<li><span class="sno">${i+1}</span><span class="sname">${pname(pl.name)}${pl.role?` <span class="role-badge">${esc(pl.role)}</span>`:""}</span><span class="sstat">${stat}</span></li>`;
   }).join("")}</ul>`
   :`<div class="squad-empty">Squad will appear here after their first match scorecard, or send the squad names to update it.</div>`;
   return `<div class="card"><div class="ghead ${color}"><span>${esc(t.name)}</span><span class="q">${esc(t.pool)} · ${squad.length} PLAYERS</span></div>${list}</div>`;
@@ -915,7 +917,7 @@ function showSquad(teamId){
  const list=squad.length?`<ul class="squad-list" style="margin-top:10px">${squad.map((pl,i)=>{
   const b=bat[pl.name],w=bowl[pl.name];
   const stat=(b||w)?`${b?b.runs+" runs":""}${b&&w?" · ":""}${w?w.wickets+" wkts":""}`:"";
-  return `<li><span class="sno">${i+1}</span><span class="sname">${pname(pl.name)}</span>${pl.role?`<span class="role-badge">${esc(pl.role)}</span>`:""}<span class="sstat">${stat}</span></li>`;
+  return `<li><span class="sno">${i+1}</span><span class="sname">${pname(pl.name)}${pl.role?` <span class="role-badge">${esc(pl.role)}</span>`:""}</span><span class="sstat">${stat}</span></li>`;
  }).join("")}</ul>`
  :`<div class="squad-empty">Squad will appear here after their first match scorecard, or send the squad names to update it.</div>`;
  $("#sheet").innerHTML=`<h3>${esc(t.name)}</h3><div class="dim">${esc(t.pool)} · ${squad.length} players · C = Captain, WK = Wicketkeeper</div>${list}
