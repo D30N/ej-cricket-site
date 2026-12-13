@@ -595,8 +595,35 @@ const SEED = {
       {name:"Anoop Chandran",overs:1,maidens:0,runs:15,wickets:0},{name:"Adhithyan KS",overs:1,maidens:0,runs:25,wickets:0}],
      yetToBat:["Arjun k s","Alvin Avarachan","Appu Chembu","Riyas","Arjun Pr","Abel P","Kashi"],
      fow:[]}]},
-  {id:"sf2",time:"Semi 2",stage:"Semi-Final",pool:"Knockout",teamA:"indians",teamB:"giants",labelA:"Pool 1 · 2nd",labelB:"Pool 2 · 1st",status:"scheduled",toss:"",potm:"",innings:[]},
-  {id:"fin",time:"Final",stage:"Final",pool:"Knockout",teamA:"rcb",teamB:"",labelA:"Semi 1 Winner",labelB:"Semi 2 Winner",status:"scheduled",toss:"",potm:"",innings:[]}
+  {id:"sf2",time:"Semi 2",stage:"Semi-Final",pool:"Knockout",teamA:"indians",teamB:"giants",labelA:"Pool 1 · 2nd",labelB:"Pool 2 · 1st",status:"completed",toss:"",potm:"Praji Mammu",
+   innings:[
+    {team:"giants",total:74,wickets:6,overs:5,extras:{total:4,b:1,lb:0,wd:3,nb:0,pen:0},
+     batting:[
+      {name:"Sharon Unni",dismissal:"run out (†Praji Mammu)",runs:26,balls:13,fours:0,sixes:3,notOut:false,minutes:20},
+      {name:"Rejith dj",dismissal:"c Jishnu b Vinod",runs:30,balls:8,fours:0,sixes:5,notOut:false,minutes:10},
+      {name:"Abdu",dismissal:"c †Praji Mammu b Vinod",runs:0,balls:1,fours:0,sixes:0,notOut:false,minutes:1},
+      {name:"Ashique Antony",dismissal:"c Vinod b Yadhu M",runs:14,balls:7,fours:0,sixes:2,notOut:false,minutes:8},
+      {name:"Aromal Attuttan",dismissal:"c †Praji Mammu b Yadhu M",runs:0,balls:1,fours:0,sixes:0,notOut:false,minutes:1},
+      {name:"Vineesh G",dismissal:"run out (†Praji Mammu)",runs:0,balls:0,fours:0,sixes:0,notOut:false,minutes:1},
+      {name:"Sindo",dismissal:"not out",runs:0,balls:0,fours:0,sixes:0,notOut:true,minutes:1}],
+     bowling:[
+      {name:"Praji Mammu",overs:1,maidens:0,runs:16,wickets:0},{name:"Unni",overs:1,maidens:0,runs:25,wickets:0},
+      {name:"Vinod",overs:1,maidens:0,runs:7,wickets:2},{name:"Chacko Falcon",overs:1,maidens:0,runs:15,wickets:0},
+      {name:"Yadhu M",overs:1,maidens:0,runs:10,wickets:2}],
+     yetToBat:["Vishnu Maniyappan","Siva Nandhan"],
+     fow:[{wicket:1,player:"Rejith dj",score:43,over:"2.3"},{wicket:2,player:"Abdu",score:43,over:"2.4"},{wicket:3,player:"Sharon Unni",score:72,over:"4.4"},{wicket:4,player:"Ashique Antony",score:72,over:"4.5"},{wicket:5,player:"Vineesh G",score:73,over:"4.5"},{wicket:6,player:"Aromal Attuttan",score:74,over:"4.6"}]},
+    {team:"indians",total:75,wickets:2,overs:3.5,extras:{total:3,b:0,lb:0,wd:3,nb:0,pen:0},
+     batting:[
+      {name:"Praji Mammu",dismissal:"not out",runs:22,balls:8,fours:0,sixes:3,notOut:true,minutes:17},
+      {name:"Unni",dismissal:"c †Sharon Unni b Ashique Antony",runs:25,balls:8,fours:1,sixes:3,notOut:false,minutes:7},
+      {name:"Vinod",dismissal:"c †Sharon Unni b Abdu",runs:7,balls:3,fours:0,sixes:1,notOut:false,minutes:3},
+      {name:"Chacko Falcon",dismissal:"not out",runs:18,balls:4,fours:0,sixes:3,notOut:true,minutes:6}],
+     bowling:[
+      {name:"Aromal Attuttan",overs:1,maidens:0,runs:20,wickets:0},{name:"Ashique Antony",overs:1,maidens:0,runs:10,wickets:1},
+      {name:"Abdu",overs:1,maidens:0,runs:24,wickets:1},{name:"Rejith dj",overs:0.5,maidens:0,runs:21,wickets:0}],
+     yetToBat:["Rohith","Jishnu","Karthik H","Sujith Sudarshan","Yadhu M"],
+     fow:[{wicket:1,player:"Unni",score:28,over:"1.5"},{wicket:2,player:"Vinod",score:36,over:"2.2"}]}]},
+  {id:"fin",time:"Final",stage:"Final",pool:"Knockout",teamA:"rcb",teamB:"indians",labelA:"Semi 1 Winner",labelB:"Semi 2 Winner",status:"scheduled",toss:"",potm:"",innings:[]}
  ]};
 
 /* ============ STORE ============ */
@@ -740,7 +767,7 @@ function records(){
 /* ============ SQUADS ============ */
 const SEED_SQUAD={
  royals:[["Kannan Falcon","C"],["Sajan Paul","WK"],["Ajith Thankkachan",""],["Sarathkumar Pr",""],["Alex Raj",""],["Deepu",""],["Anandhu Ashok",""],["Amal",""],["Adhil A",""]],
- indians:[["Praji Mammu","C"],["Unni",""],["Chacko Falcon",""],["Vinod",""],["Rohith",""],["Jishnu",""],["Karthik H",""],["Sujith Sudarshan",""],["Yadhu M",""]],
+ indians:[["Praji Mammu","C · WK"],["Unni",""],["Chacko Falcon",""],["Vinod",""],["Rohith",""],["Jishnu",""],["Karthik H",""],["Sujith Sudarshan",""],["Yadhu M",""]],
  giants:[["Ashique Antony","C"],["Sharon Unni","WK"],["Rejith dj",""],["Abdu",""],["Vineesh G",""],["Sindo",""],["Vishnu Maniyappan",""],["Siva Nandhan",""],["Aromal Attuttan",""]],
  kings:[["Anoop Chandran",""],["AKASH P S","C"],["Alwin Popy",""],["Adhithyan KS",""],["Shon Shon Shaj",""],["Anandhu T U",""],["Vijith Vp",""],["Deependra","WK"],["Abhijith Vv",""]],
  rcb:[["Rahul Falcon",""],["Akshai 333","C"],["Alvin Avarachan",""],["Arjun Pr",""],["Arjun k s",""],["Appu Chembu","WK"],["Riyas",""],["Abel P",""],["Kashi",""]],csk:[["Rameez",""],["Arun kuttan",""],["Mahin","C"],["HariKrishnan M V",""],["Ebin Joseph",""],["Anandhu Gopal",""],["Vyshak",""],["Jerrin Thomas",""],["Ananthakrishnan",""]]
