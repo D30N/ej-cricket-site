@@ -326,7 +326,7 @@ const SEED = {
  ]};
 
 /* ============ STORE ============ */
-const LS_KEY="ejCricketV2Data", LS_PIN="ejCricketV2Pin";
+const LS_KEY="ejCricketMainV1", LS_PIN="ejCricketV2Pin";
 let DB;
 try{ DB = JSON.parse(localStorage.getItem(LS_KEY)) || structuredClone(SEED); }catch(e){ DB = structuredClone(SEED); }
 function saveDB(){ localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
@@ -483,21 +483,9 @@ function squadFor(teamId){
  }));
  return [...map.values()];
 }
-function addSquadPlayer(){
- const team=document.getElementById("sqTeam").value;
- const name=document.getElementById("sqName").value.trim();
- const role=document.getElementById("sqRole").value;
- if(!name){alert("Enter the player name.");return;}
- DB.squadExtra=DB.squadExtra||[];
- if(squadFor(team).some(p=>p.name.toLowerCase()===name.toLowerCase())){alert(name+" is already in the "+teamName(team)+" squad.");return;}
- DB.squadExtra.push({team,name,role});saveDB();alert(name+" added to "+teamName(team)+".");render();
-}
-function removeSquadPlayer(team,name){
- DB.squadExtra=(DB.squadExtra||[]).filter(x=>!(x.team===team&&x.name===name));saveDB();render();
-}
 
 /* ============ VIEWS ============ */
-const NAV=[["dashboard","Dashboard"],["matches","Matches"],["points","Points Table"],["teams","Teams"],["players","Players"],["batting","Batting"],["bowling","Bowling"],["fielding","Fielding"],["records","Records"],["leaderboards","Leaderboards"],["fixtures","Fixtures"],["centre","Match Centre"],["admin","Admin"]];
+const NAV=[["dashboard","Dashboard"],["matches","Matches"],["points","Points Table"],["teams","Teams"],["players","Players"],["batting","Batting"],["bowling","Bowling"],["fielding","Fielding"],["records","Records"],["leaderboards","Leaderboards"],["fixtures","Fixtures"],["centre","Match Centre"]];
 let route="dashboard", centreMatch="m1", centreTab="scorecard";
 function go(r){route=r;render();window.scrollTo({top:0,behavior:"smooth"});}
 function pname(n){return `<span class="pname" onclick="showPlayer('${esc(n).replace(/'/g,"\\'")}')">${esc(n)}</span>`;}
@@ -551,7 +539,7 @@ function viewTeams(){
    const stat=(b||w)?`${b?b.runs+" runs":""}${b&&w?" · ":""}${w?w.wickets+" wkts":""}`:"";
    return `<li><span class="sno">${i+1}</span><span class="sname">${pname(pl.name)}</span>${pl.role?`<span class="role-badge">${esc(pl.role)}</span>`:""}<span class="sstat">${stat}</span></li>`;
   }).join("")}</ul>`
-  :`<div class="squad-empty">Squad will appear here after their first match scorecard, or add players from the Admin tab.</div>`;
+  :`<div class="squad-empty">Squad will appear here after their first match scorecard, or send the squad names to update it.</div>`;
   return `<div class="card"><div class="ghead ${color}"><span>${esc(t.name)}</span><span class="q">${esc(t.pool)} · ${squad.length} PLAYERS</span></div>${list}</div>`;
  }).join("");
  const rows=teamAgg().map(x=>`<tr><td><b>${esc(x.team.name)}</b><div class="dim">${esc(x.team.pool)}</div></td><td class="num">${x.P}</td><td class="num">${x.W}</td><td class="num">${x.L}</td><td class="num">${x.T}</td><td class="num">${x.rf}</td><td class="num">${x.wk}</td><td class="num pts">${x.hi||"—"}</td><td class="num">${x.P?x.lo:"—"}</td><td class="num">${x.chase||"—"}</td></tr>`).join("");
@@ -669,7 +657,7 @@ function viewCentre(){
    <br><span class="dim">Ball-by-ball overs are not recorded for this tournament yet.</span></div></div></section>`).join("")
    :`<div class="card"><div class="pad">Match not played yet.</div></div>`;
  }else{
-  body=m.innings.length?m.innings.map(inningsHTML).join(""):`<div class="card"><div class="pad">Scorecard will appear here after the match. Admin can add it from the Admin tab.</div></div>`;
+  body=m.innings.length?m.innings.map(inningsHTML).join(""):`<div class="card"><div class="pad">Scorecard will appear here after the match. It will be updated after the match.</div></div>`;
  }
  return `<section><h2><span class="bar"></span>Match Centre</h2><div class="hint">Every match has its own page with Info, Summary, Scorecard, Insights and Overs.</div>
  <label>Select Match</label><select onchange="centreMatch=this.value;render()">${opts}</select>
@@ -687,7 +675,7 @@ function showSquad(teamId){
   const stat=(b||w)?`${b?b.runs+" runs":""}${b&&w?" · ":""}${w?w.wickets+" wkts":""}`:"";
   return `<li><span class="sno">${i+1}</span><span class="sname">${pname(pl.name)}</span>${pl.role?`<span class="role-badge">${esc(pl.role)}</span>`:""}<span class="sstat">${stat}</span></li>`;
  }).join("")}</ul>`
- :`<div class="squad-empty">Squad will appear here after their first match scorecard, or add players from the Admin tab.</div>`;
+ :`<div class="squad-empty">Squad will appear here after their first match scorecard, or send the squad names to update it.</div>`;
  $("#sheet").innerHTML=`<h3>${esc(t.name)}</h3><div class="dim">${esc(t.pool)} · ${squad.length} players · C = Captain, WK = Wicketkeeper</div>${list}
  <button class="btn ghost" onclick="closeModal()">Close</button>`;
  $("#modal").classList.add("open");
@@ -712,215 +700,10 @@ function showPlayer(name){
 }
 function closeModal(){$("#modal").classList.remove("open");}
 
-/* ============ ADMIN ============ */
-let adminUnlocked=!localStorage.getItem(LS_PIN), editingId=null, ocrText="";
-function teamOptions(sel){return DB.teams.map(t=>`<option value="${t.id}" ${t.id===sel?"selected":""}>${esc(t.name)}</option>`).join("");}
-function linesFromBatting(arr){return (arr||[]).map(b=>[b.name,b.runs,b.balls,b.fours,b.sixes,b.dismissal].join(", ")).join("\n");}
-function linesFromBowling(arr){return (arr||[]).map(b=>[b.name,b.overs,b.maidens||0,b.runs,b.wickets].join(", ")).join("\n");}
-function linesFromFow(arr){return (arr||[]).map(f=>[f.wicket,f.player,f.score,f.over].join(", ")).join("\n");}
-function inningsForm(n,inn){
- inn=inn||{team:"",total:"",wickets:"",overs:DB.tournament.overs,extras:{total:0,b:0,lb:0,wd:0,nb:0,pen:0},batting:[],bowling:[],yetToBat:[],fow:[]};
- const ex=inn.extras||{};
- return `<div class="card" style="margin-top:14px"><div class="ghead ${n===1?"gold":"blue"}"><span>Innings ${n}</span></div><div class="pad">
- <div class="frow"><div><label>Batting Team</label><select id="inn${n}Team">${teamOptions(inn.team)}</select></div>
- <div><label>Total / Wickets / Overs</label><div class="frow3">
- <input id="inn${n}Total" type="number" placeholder="Total" value="${inn.total}"><input id="inn${n}Wkts" type="number" placeholder="Wkts" value="${inn.wickets}"><input id="inn${n}Overs" type="number" step="0.1" placeholder="Overs" value="${inn.overs}"></div></div></div>
- <label>Extras — Total, Byes, Leg Byes, Wides, No Balls, Penalty</label>
- <div class="frow3"><input id="inn${n}ExT" type="number" value="${ex.total||0}"><input id="inn${n}ExB" type="number" value="${ex.b||0}"><input id="inn${n}ExLb" type="number" value="${ex.lb||0}"></div>
- <div class="frow3" style="margin-top:8px"><input id="inn${n}ExWd" type="number" value="${ex.wd||0}"><input id="inn${n}ExNb" type="number" value="${ex.nb||0}"><input id="inn${n}ExPen" type="number" value="${ex.pen||0}"></div>
- <label>Batting — one player per line: Name, Runs, Balls, 4s, 6s, Dismissal</label>
- <textarea id="inn${n}Bat" placeholder="Unni, 58, 19, 1, 7, not out">${esc(linesFromBatting(inn.batting))}</textarea>
- <label>Bowling — one bowler per line: Name, Overs, Maidens, Runs, Wickets</label>
- <textarea id="inn${n}Bowl" placeholder="Abdu, 1, 0, 8, 2">${esc(linesFromBowling(inn.bowling))}</textarea>
- <label>Yet To Bat — comma separated</label>
- <input id="inn${n}Yet" value="${esc((inn.yetToBat||[]).join(", "))}">
- <label>Fall of Wickets — one per line: Wicket, Player, Score, Over</label>
- <textarea id="inn${n}Fow" placeholder="1, Praji Mammu, 8, 0.4">${esc(linesFromFow(inn.fow))}</textarea>
- </div></div>`;
-}
-function viewAdmin(){
- if(!adminUnlocked){
-  return `<section><h2><span class="bar"></span>Admin Dashboard</h2><div class="hint">Enter the admin PIN for this browser.</div>
-  <div class="card"><div class="pad"><label>Admin PIN</label><input id="pinIn" type="password" inputmode="numeric">
-  <button class="btn" onclick="unlockAdmin()">Unlock</button><div id="adminMsg"></div></div></div></section>`;
- }
- const m=editingId?DB.matches.find(x=>x.id===editingId):null;
- const matchList=DB.matches.map(x=>`<tr><td>${esc(x.time)}</td><td>${esc(x.teamA?teamName(x.teamA):x.labelA)} vs ${esc(x.teamB?teamName(x.teamB):x.labelB)}</td><td>${esc(x.status)}</td>
- <td><button class="btn small ghost" onclick="editingId='${x.id}';render();window.scrollTo(0,document.body.scrollHeight)">Edit</button>
- <button class="btn small danger" onclick="deleteMatch('${x.id}')">Delete</button></td></tr>`).join("");
- return `<section><h2><span class="bar"></span>Admin Dashboard</h2>
- <div class="hint">Add or edit a scorecard and every statistic, points table, leaderboard and record recalculates automatically. Data is saved in this browser; use Export to back it up or move it to another phone.</div>
- <div class="card"><div class="scroll"><table><tr><th>Time</th><th>Match</th><th>Status</th><th>Actions</th></tr>${matchList}</table></div>
- <div class="pad">
- <button class="btn ghost" onclick="exportData()">⬇ Export Data (JSON)</button>
- <label style="display:inline-block;margin:0"><span class="btn ghost" style="margin-top:14px">⬆ Import Data</span><input type="file" accept=".json,application/json" style="display:none" onchange="importData(this)"></label>
- <button class="btn ghost" onclick="setPin()">Set Admin PIN</button>
- <button class="btn danger" onclick="resetData()">Reset to Original Data</button>
- </div></div></section>
-
-
- <section><h2><span class="bar"></span>Squad Management</h2>
- <div class="hint">Add a player to a team squad. Players in saved scorecards are added automatically; use this for teams that have not played yet.</div>
- <div class="card"><div class="pad">
- <div class="frow3">
-  <div><label>Team</label><select id="sqTeam">${teamOptions("")}</select></div>
-  <div><label>Player Name</label><input id="sqName" placeholder="Player name"></div>
-  <div><label>Role</label><select id="sqRole"><option value="">Player</option><option value="C">Captain (C)</option><option value="WK">Wicketkeeper (WK)</option></select></div>
- </div>
- <button class="btn" onclick="addSquadPlayer()">Add to Squad</button>
- ${(DB.squadExtra||[]).length?`<label>Players added here</label>`+(DB.squadExtra||[]).map(x=>`<div class="mres" style="margin-top:6px">${esc(x.name)} · ${esc(teamName(x.team))}${x.role?" · "+esc(x.role):""} <button class="btn small danger" onclick="removeSquadPlayer('${x.team}','${esc(x.name).replace(/'/g,"\\'")}')">Remove</button></div>`).join(""):""}
- </div></div></section>
-
- <section><h2><span class="bar"></span>Image Scorecard Import</h2>
- <div class="hint">Upload a scorecard screenshot. OCR runs in your browser and the extracted text appears below for verification. <b>Nothing is published automatically</b> — check every name and number, correct the form below, then save manually. Uncertain fields must be verified against the screenshot.</div>
- <div class="card"><div class="pad">
- <label>Scorecard Screenshot</label><input type="file" accept="image/*" onchange="handleImage(this)">
- <div id="imgBox"></div>
- <label>Extracted Text (editable verification)</label>
- <textarea id="ocrBox" placeholder="OCR text will appear here. You can also type or paste scorecard text and parse it.">${esc(ocrText)}</textarea>
- <button class="btn ghost" onclick="parseOcr()">Parse Into Innings 1 Batting</button>
- <div id="ocrMsg"></div>
- </div></div></section>
-
- <section><h2><span class="bar"></span>${m?"Edit Match":"Add Match Scorecard"}</h2>
- <div class="hint">Manual entry. Result, points, NRR and all player stats are calculated from what you save here.</div>
- <div class="card"><div class="pad">
- <div class="frow3">
-  <div><label>Time / Label</label><input id="fTime" value="${esc(m?m.time:"")}" placeholder="12:15"></div>
-  <div><label>Stage</label><select id="fStage">${["League","Semi-Final","Final","Friendly"].map(s=>`<option ${m&&m.stage===s?"selected":""}>${s}</option>`).join("")}</select></div>
-  <div><label>Pool</label><select id="fPool">${["Pool 1","Pool 2","Knockout"].map(s=>`<option ${m&&m.pool===s?"selected":""}>${s}</option>`).join("")}</select></div>
- </div>
- <div class="frow">
-  <div><label>Team A</label><select id="fTeamA">${teamOptions(m?m.teamA:"")}</select></div>
-  <div><label>Team B</label><select id="fTeamB">${teamOptions(m?m.teamB:"")}</select></div>
- </div>
- <div class="frow">
-  <div><label>Toss</label><input id="fToss" value="${esc(m?m.toss||"":"")}" placeholder="EJ Indians won toss, chose to bat"></div>
-  <div><label>Player of the Match</label><input id="fPotm" value="${esc(m?m.potm||"":"")}"></div>
- </div>
- </div></div>
- ${inningsForm(1,m?m.innings[0]:null)}
- ${inningsForm(2,m?m.innings[1]:null)}
- <div id="saveMsg"></div>
- <button class="btn" onclick="saveMatch()">💾 Save Scorecard &amp; Recalculate</button>
- ${m?`<button class="btn ghost" onclick="editingId=null;render()">Cancel Edit</button>`:""}
- </section>`;
-}
-function num(id){return Number(document.getElementById(id).value)||0;}
-function parseBatting(text){
- return text.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
-  const p=l.split(",").map(x=>x.trim());
-  const dismissal=p.slice(5).join(", ")||"not out";
-  return {name:p[0],runs:Number(p[1])||0,balls:Number(p[2])||0,fours:Number(p[3])||0,sixes:Number(p[4])||0,
-   dismissal,notOut:/not out/i.test(dismissal),minutes:null};
- });
-}
-function parseBowling(text){
- return text.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
-  const p=l.split(",").map(x=>x.trim());
-  return {name:p[0],overs:Number(p[1])||0,maidens:Number(p[2])||0,runs:Number(p[3])||0,wickets:Number(p[4])||0};
- });
-}
-function parseFow(text){
- return text.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
-  const p=l.split(",").map(x=>x.trim());
-  return {wicket:Number(p[0])||0,player:p[1]||"",score:Number(p[2])||0,over:p[3]||""};
- });
-}
-function readInnings(n){
- return {team:document.getElementById("inn"+n+"Team").value,
-  total:num("inn"+n+"Total"),wickets:num("inn"+n+"Wkts"),overs:num("inn"+n+"Overs")||DB.tournament.overs,
-  extras:{total:num("inn"+n+"ExT"),b:num("inn"+n+"ExB"),lb:num("inn"+n+"ExLb"),wd:num("inn"+n+"ExWd"),nb:num("inn"+n+"ExNb"),pen:num("inn"+n+"ExPen")},
-  batting:parseBatting(document.getElementById("inn"+n+"Bat").value),
-  bowling:parseBowling(document.getElementById("inn"+n+"Bowl").value),
-  yetToBat:document.getElementById("inn"+n+"Yet").value.split(",").map(x=>x.trim()).filter(Boolean),
-  fow:parseFow(document.getElementById("inn"+n+"Fow").value)};
-}
-function validateInnings(inn,label){
- const errs=[];
- const batRuns=inn.batting.reduce((s,b)=>s+b.runs,0);
- if(inn.batting.length&&batRuns+(inn.extras.total||0)!==inn.total)
-  errs.push(label+": batting runs ("+batRuns+") + extras ("+(inn.extras.total||0)+") = "+(batRuns+(inn.extras.total||0))+", but total entered is "+inn.total+".");
- const outs=inn.batting.filter(b=>!b.notOut).length;
- if(inn.batting.length&&outs!==inn.wickets)
-  errs.push(label+": "+outs+" batters are out in the list, but wickets entered is "+inn.wickets+".");
- const bowlWk=inn.bowling.reduce((s,b)=>s+b.wickets,0);
- const runOuts=inn.batting.filter(b=>/^run out/i.test(b.dismissal)).length;
- if(inn.bowling.length&&bowlWk+runOuts!==inn.wickets)
-  errs.push(label+": bowler wickets ("+bowlWk+") + run outs ("+runOuts+") do not match wickets ("+inn.wickets+").");
- return errs;
-}
-function saveMatch(){
- const inn1=readInnings(1),inn2=readInnings(2);
- const errs=[...validateInnings(inn1,"Innings 1"),...validateInnings(inn2,"Innings 2")];
- const teamA=document.getElementById("fTeamA").value,teamB=document.getElementById("fTeamB").value;
- if(teamA===teamB)errs.push("Team A and Team B are the same.");
- if(errs.length&&!confirm("Please check:\n\n"+errs.join("\n")+"\n\nSave anyway?")){
-  document.getElementById("saveMsg").innerHTML=`<div class="warn">⚠️ ${errs.map(esc).join("<br>")}</div>`;return;
- }
- const data={time:document.getElementById("fTime").value||"—",stage:document.getElementById("fStage").value,
-  pool:document.getElementById("fPool").value,teamA,teamB,status:"completed",
-  toss:document.getElementById("fToss").value,potm:document.getElementById("fPotm").value,innings:[inn1,inn2]};
- if(editingId){Object.assign(DB.matches.find(x=>x.id===editingId),data);delete DB.matches.find(x=>x.id===editingId).labelA;delete DB.matches.find(x=>x.id===editingId).labelB;}
- else DB.matches.push({id:"m"+Date.now(),...data});
- editingId=null;saveDB();centreMatch=DB.matches[DB.matches.length-1].id;
- alert("Saved. Points table, leaderboards, records and all player stats have been recalculated.");
- go("dashboard");
-}
-function deleteMatch(id){if(confirm("Delete this match and recalculate all stats?")){DB.matches=DB.matches.filter(m=>m.id!==id);saveDB();render();}}
-function resetData(){if(confirm("Reset to the original two scorecards? Your added matches in this browser will be removed.")){DB=structuredClone(SEED);saveDB();editingId=null;render();}}
-function exportData(){
- const blob=new Blob([JSON.stringify(DB,null,2)],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ej-super-league-data.json";a.click();
-}
-function importData(input){
- const f=input.files[0];if(!f)return;
- f.text().then(t=>{try{const d=JSON.parse(t);if(!d.teams||!d.matches)throw 0;DB=d;saveDB();alert("Data imported and stats recalculated.");render();}
- catch(e){alert("That file is not valid tournament data.");}});
-}
-function setPin(){
- const pin=prompt("Set an admin PIN for this browser (leave empty to remove):");
- if(pin===null)return;
- if(pin){localStorage.setItem(LS_PIN,pin);alert("PIN set. Admin will ask for it next time.");}
- else{localStorage.removeItem(LS_PIN);alert("PIN removed.");}
-}
-function unlockAdmin(){
- if(document.getElementById("pinIn").value===localStorage.getItem(LS_PIN)){adminUnlocked=true;render();}
- else document.getElementById("adminMsg").innerHTML='<div class="warn">Wrong PIN.</div>';
-}
-async function handleImage(input){
- const f=input.files[0];if(!f)return;
- const url=URL.createObjectURL(f);
- document.getElementById("imgBox").innerHTML=`<img class="preview" src="${url}" alt="Scorecard screenshot"><div class="dim" style="margin-top:8px">Reading text from the screenshot… keep this page open.</div>`;
- try{
-  if(!window.Tesseract){
-   await new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s);});
-  }
-  const out=await Tesseract.recognize(f,"eng");
-  ocrText=out.data.text||"";
-  document.getElementById("ocrBox").value=ocrText;
-  document.getElementById("ocrMsg").innerHTML='<div class="warn">⚠️ OCR finished. Verify every name and number against the screenshot above before parsing and saving. Nothing has been published.</div>';
- }catch(e){
-  document.getElementById("ocrMsg").innerHTML='<div class="warn">OCR could not run on this device/network. Keep the screenshot open above and type the scorecard into the verification box or the form below, then save manually.</div>';
- }
-}
-function parseOcr(){
- const text=document.getElementById("ocrBox").value;ocrText=text;
- const rows=[];
- text.split("\n").forEach(l=>{
-  const m=l.match(/^([A-Za-z][A-Za-z .']{2,}?)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\b/);
-  if(m&&!/total|extras|batter|bowler/i.test(m[1]))rows.push([m[1].trim(),m[2],m[3],m[4],m[5],"not out"].join(", "));
- });
- if(!rows.length){document.getElementById("ocrMsg").innerHTML='<div class="warn">No batting rows could be read automatically. Correct the text above into: Name, Runs, Balls, 4s, 6s, Dismissal — or type directly into the Innings 1 batting box below.</div>';return;}
- document.getElementById("inn1Bat").value=rows.join("\n");
- document.getElementById("ocrMsg").innerHTML='<div class="warn">⚠️ '+rows.length+' batting rows placed in Innings 1 below with dismissal set to "not out". Verify and correct every row, dismissal, total and extras before saving.</div>';
- document.getElementById("inn1Bat").scrollIntoView({behavior:"smooth"});
-}
-
 /* ============ RENDER ============ */
 const VIEWS={dashboard:viewDashboard,matches:viewMatches,points:viewPoints,teams:viewTeams,players:viewPlayers,
  batting:viewBatting,bowling:viewBowling,fielding:viewFielding,records:viewRecords,leaderboards:viewLeaderboards,
- fixtures:viewFixtures,centre:viewCentre,admin:viewAdmin};
+ fixtures:viewFixtures,centre:viewCentre};
 function render(){
  $("#mainNav").innerHTML=NAV.map(n=>`<button class="${route===n[0]?"on":""}" onclick="go('${n[0]}')">${n[1]}</button>`).join("");
  $("#app").innerHTML=(VIEWS[route]||viewDashboard)();
