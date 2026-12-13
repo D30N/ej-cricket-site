@@ -284,6 +284,17 @@ input,select,textarea{font-size:16px;min-width:0}
 .cb-table .pname{font-weight:700;white-space:nowrap}
 .cb-table .team-abbr{color:var(--muted);font-size:12px;white-space:nowrap}
 .bat-table td:nth-child(2),.bowl-table td:nth-child(2){min-width:230px}
+
+/* ===== Cricbuzz Most Runs arrangement ===== */
+.cb-table table{min-width:760px}
+.cb-table th,.cb-table td{padding:13px 14px;font-size:15px}
+.cb-table th{background:var(--card2);color:var(--ink);font-size:13px;font-weight:900;letter-spacing:.02em}
+.cb-table td.num,.cb-table th.num{text-align:center}
+.cb-table td:last-child,.cb-table th:last-child{text-align:center}
+.cb-table th:nth-child(1),.cb-table td:nth-child(1){position:sticky;left:0;min-width:225px;width:225px;background:var(--card2);z-index:2;text-align:left;box-shadow:6px 0 8px -6px rgba(0,0,0,.45)}
+.cb-table .pname{color:var(--gold);font-weight:800;font-size:15px;white-space:nowrap}
+.cb-table td.pts{color:var(--ink);font-weight:900;font-size:16px}
+@media(max-width:640px){.cb-table th:nth-child(1),.cb-table td:nth-child(1){min-width:205px;width:205px}}
 </style>
 </head>
 <body>
@@ -670,20 +681,24 @@ function sortStats(sel){
 function statsTable(head,rows,cls){
  return `<div class="card ${cls}"><div class="scroll"><table><thead><tr>${head.map(h=>`<th class="${h[1]?"num":""}">${h[0]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><div class="no-results">No players match your search.</div></div></div>`;
 }
+
+function matchesPlayed(name){
+ return completed().filter(m=>m.innings.some(inn=>inn.batting.some(b=>b.name===name)||(inn.yetToBat||[]).includes(name)||inn.bowling.some(b=>b.name===name))).length;
+}
 function viewBatting(){
- const rows=battingAgg().sort((a,b)=>b.runs-a.runs||b.sr-a.sr).map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)} <span class="team-abbr">(${esc(teamName(p.team).replace("EJ ",""))})</span></td><td class="num">${p.inn}</td><td class="num">${p.no}</td><td class="num pts">${p.runs}</td><td class="num">${p.hs}${p.hsNo?"*":""}</td><td class="num">${fmt(p.avg)}</td><td class="num">${p.balls}</td><td class="num">${p.sr}</td><td class="num">${p.fours}</td><td class="num">${p.sixes}</td><td class="num">${p.fifties}</td><td class="num">${p.hundreds}</td><td class="num">${p.ducks}</td></tr>`).join("");
- return `<section><h2><span class="bar"></span>Batting Statistics</h2><div class="hint">Most runs, average, strike rate, boundaries, fifties, centuries and ducks.</div>
- ${tableHTML([["#"],["Batter"],["Inn",1],["NO",1],["Runs",1],["HS",1],["Avg",1],["Balls",1],["SR",1],["4s",1],["6s",1],["50s",1],["100s",1],["Ducks",1]],rows,"bat-table cb-table")}</section>`;
+ const rows=battingAgg().sort((a,b)=>b.runs-a.runs||b.sr-a.sr).map(p=>`<tr><td>${pname(p.name)}</td><td class="num">${matchesPlayed(p.name)}</td><td class="num pts">${p.runs}</td><td class="num">${fmt(p.avg)}</td><td class="num">${fmt(p.sr)}</td><td class="num">${p.fours}</td><td class="num">${p.sixes}</td><td class="num">${p.hs}${p.hsNo?"*":""}</td><td class="num">${p.no}</td><td class="num">${p.balls}</td><td class="num">${p.fifties}</td><td class="num">${p.hundreds}</td><td class="num">${p.ducks}</td></tr>`).join("");
+ return `<section><h2><span class="bar"></span>Batting Statistics</h2><div class="hint">Most runs. Scroll sideways for average, strike rate, boundaries and more.</div>
+ ${tableHTML([["Player"],["Matches",1],["Runs",1],["Avg",1],["SR",1],["4s",1],["6s",1],["HS",1],["NO",1],["Balls",1],["50s",1],["100s",1],["Ducks",1]],rows,"bat-table cb-table")}</section>`;
 }
 function viewBowling(){
- const rows=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ).map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)} <span class="team-abbr">(${esc(teamName(p.team).replace("EJ ",""))})</span></td><td class="num">${p.inn}</td><td class="num">${p.overs}</td><td class="num">${p.maidens}</td><td class="num">${p.runs}</td><td class="num pts">${p.wickets}</td><td class="num">${p.best}</td><td class="num">${fmt(p.econ)}</td><td class="num">${p.wickets?fmt(p.avg):"—"}</td><td class="num">${p.wickets?fmt(p.sr,1):"—"}</td><td class="num">${p.h3}</td><td class="num">${p.h4}</td><td class="num">${p.h5}</td></tr>`).join("");
- return `<section><h2><span class="bar"></span>Bowling Statistics</h2><div class="hint">Most wickets, best figures, economy, average, strike rate and hauls.</div>
- ${tableHTML([["#"],["Bowler"],["Inn",1],["Overs",1],["Mdns",1],["Runs",1],["Wkts",1],["Best",1],["Econ",1],["Avg",1],["SR",1],["3W",1],["4W",1],["5W",1]],rows,"bowl-table cb-table")}</section>`;
+ const rows=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ).map(p=>`<tr><td>${pname(p.name)}</td><td class="num">${matchesPlayed(p.name)}</td><td class="num">${p.overs}</td><td class="num pts">${p.wickets}</td><td class="num">${p.wickets?fmt(p.avg):"—"}</td><td class="num">${fmt(p.econ)}</td><td class="num">${p.wickets?fmt(p.sr,1):"—"}</td><td class="num">${p.best}</td><td class="num">${p.maidens}</td><td class="num">${p.runs}</td><td class="num">${p.h3}</td><td class="num">${p.h4}</td><td class="num">${p.h5}</td></tr>`).join("");
+ return `<section><h2><span class="bar"></span>Bowling Statistics</h2><div class="hint">Most wickets. Scroll sideways for average, economy, strike rate and more.</div>
+ ${tableHTML([["Player"],["Matches",1],["Overs",1],["Wkts",1],["Avg",1],["Econ",1],["SR",1],["Best",1],["Mdns",1],["Runs",1],["3W",1],["4W",1],["5W",1]],rows,"bowl-table cb-table")}</section>`;
 }
 function viewFielding(){
- const rows=fieldingAgg().map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)} <span class="team-abbr">(${esc(teamName(p.team).replace("EJ ",""))})</span></td><td class="num pts">${p.total}</td><td class="num">${p.catches}</td><td class="num">${p.runouts}</td><td class="num">${p.stumpings}</td></tr>`).join("");
+ const rows=fieldingAgg().map(p=>`<tr><td>${pname(p.name)}</td><td class="num">${matchesPlayed(p.name)}</td><td class="num pts">${p.total}</td><td class="num">${p.catches}</td><td class="num">${p.runouts}</td><td class="num">${p.stumpings}</td></tr>`).join("");
  return `<section><h2><span class="bar"></span>Fielding Statistics</h2><div class="hint">Catches, run outs and stumpings, read from dismissal details.</div>
- ${tableHTML([["#"],["Fielder"],["Total",1],["Catches",1],["Run Outs",1],["Stumpings",1]],rows||'<tr><td colspan="6">No fielding dismissals yet.</td></tr>',"field-table cb-table")}</section>`;
+ ${tableHTML([["Player"],["Matches",1],["Total",1],["Catches",1],["Run Outs",1],["Stumpings",1]],rows||'<tr><td colspan="6">No fielding dismissals yet.</td></tr>',"field-table cb-table")}</section>`;
 }
 function viewAllRounders(){
  const bat=battingAgg(),bowl=bowlingAgg(),field=fieldingAgg();
