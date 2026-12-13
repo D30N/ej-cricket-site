@@ -306,6 +306,17 @@ input,select,textarea{font-size:16px;min-width:0}
  .cb-table td.num,.cb-table th.num{min-width:54px}
  .cb-table td.pts{font-size:15px}
 }
+
+/* ===== fix sticky overlap in stats tables ===== */
+.cb-table table{table-layout:fixed}
+.cb-table th:nth-child(2),.cb-table td:nth-child(2){position:static;left:auto;box-shadow:none;background:transparent;min-width:0}
+.cb-table th:nth-child(1),.cb-table td:nth-child(1){position:sticky;left:0;z-index:3;background:var(--card)}
+.cb-table thead th:nth-child(1){background:var(--card2)}
+.cb-table th:nth-child(n+2),.cb-table td:nth-child(n+2){width:62px}
+@media(max-width:640px){
+ .cb-table th:nth-child(1),.cb-table td:nth-child(1){min-width:152px;width:152px}
+ .cb-table th:nth-child(n+2),.cb-table td:nth-child(n+2){width:56px;min-width:56px}
+}
 </style>
 </head>
 <body>
