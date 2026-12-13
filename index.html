@@ -244,6 +244,35 @@ input,select,textarea{font-size:16px;min-width:0}
 .bat-table th:nth-child(2),.bat-table td:nth-child(2),.bowl-table th:nth-child(2),.bowl-table td:nth-child(2){position:sticky;left:42px;background:var(--card);z-index:2;box-shadow:6px 0 8px -6px rgba(0,0,0,.45)}
 .team-table th:nth-child(1),.team-table td:nth-child(1){position:sticky;left:0;background:var(--card);z-index:2;box-shadow:6px 0 8px -6px rgba(0,0,0,.45)}
 .bat-table tr.lead td:nth-child(1),.bat-table tr.lead td:nth-child(2),.bowl-table tr.lead td:nth-child(1),.bowl-table tr.lead td:nth-child(2){background:var(--card2)}
+
+/* ===== premium stats dashboard ===== */
+.stats-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 12px}
+.stats-tabs button{flex:1 1 120px;background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:11px 10px;font-weight:800;cursor:pointer;font-size:14px;font-family:inherit}
+.stats-tabs button.on{background:linear-gradient(180deg,#ffe45c,var(--gold));color:#06121f;border-color:var(--gold)}
+.stats-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+@media(max-width:640px){.stats-tools{grid-template-columns:1fr 1fr}.stats-tools .searchbox{grid-column:1/-1}}
+.stats-tools label{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.stats-tools input,.stats-tools select{width:100%;background:var(--input,#0a1c33);border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font-size:15px;font-family:inherit}
+.stats-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:0 2px 10px}
+.stats-meta b{color:var(--gold)}
+.rank{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-weight:900;background:rgba(127,160,200,.16);color:var(--ink)}
+.rank.r1{background:linear-gradient(180deg,#ffe45c,#f5b301);color:#06121f;box-shadow:0 0 0 3px rgba(255,210,31,.18)}
+.rank.r2{background:linear-gradient(180deg,#f1f5f9,#94a3b8);color:#06121f}
+.rank.r3{background:linear-gradient(180deg,#fbbf24,#b45309);color:#fff7ed}
+.qbadge{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:rgba(74,222,128,.16);color:var(--green);font-size:10px;font-weight:900;letter-spacing:.05em;vertical-align:2px}
+.bat-table thead th,.bowl-table thead th,.field-table thead th,.allround-table thead th{background:var(--card2);color:var(--gold);border-bottom:2px solid var(--gold);padding:13px 12px}
+.bat-table tbody tr:hover td,.bowl-table tbody tr:hover td,.field-table tbody tr:hover td,.allround-table tbody tr:hover td{background:rgba(255,210,31,.05)}
+.field-table .scroll,.allround-table .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.field-table table{min-width:620px}.allround-table table{min-width:760px}
+.field-table th,.field-table td,.allround-table th,.allround-table td{display:table-cell;padding:10px 12px;font-size:14px;white-space:nowrap;text-align:center}
+.field-table td:nth-child(2),.allround-table td:nth-child(2){text-align:left;min-width:190px;white-space:normal;line-height:1.4}
+.field-table .pname,.allround-table .pname{white-space:nowrap;font-size:15px}
+.field-table td .dim,.allround-table td .dim{white-space:nowrap}
+.field-table th:nth-child(1),.field-table td:nth-child(1),.allround-table th:nth-child(1),.allround-table td:nth-child(1){position:sticky;left:0;width:52px;min-width:52px;background:var(--card);z-index:2}
+.field-table th:nth-child(2),.field-table td:nth-child(2),.allround-table th:nth-child(2),.allround-table td:nth-child(2){position:sticky;left:52px;background:var(--card);z-index:2;box-shadow:6px 0 8px -6px rgba(0,0,0,.45)}
+.bat-table th:nth-child(1),.bat-table td:nth-child(1),.bowl-table th:nth-child(1),.bowl-table td:nth-child(1){width:52px;min-width:52px}
+.bat-table th:nth-child(2),.bat-table td:nth-child(2),.bowl-table th:nth-child(2),.bowl-table td:nth-child(2){left:52px}
+.no-results{display:none;padding:18px;text-align:center;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -595,20 +624,76 @@ function viewPlayers(){
  return `<section><h2><span class="bar"></span>Players</h2><div class="hint">Tap a player for the full profile.</div>
  ${tableHTML([["Player"],["Team"],["Runs",1],["HS",1],["Wkts",1],["Best",1]],rows)}</section>`;
 }
+
+/* ===== STATS DASHBOARD HELPERS ===== */
+function statsTabs(active){
+ const tabs=[["batting","Batting"],["bowling","Bowling"],["fielding","Fielding"],["allrounders","All-Rounders"]];
+ return `<div class="stats-tabs">${tabs.map(t=>`<button class="${active===t[0]?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("")}</div>`;
+}
+function statsTools(total,sortOptions,qualNote){
+ return `<div class="stats-tools">
+  <div class="searchbox"><label>Search player</label><input type="search" placeholder="Type a player name" oninput="filterStats(this)"></div>
+  <div><label>Team</label><select onchange="filterStats(this)"><option value="">All teams</option>${DB.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select></div>
+  <div><label>Sort by</label><select onchange="sortStats(this)">${sortOptions.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select></div>
+ </div>
+ <div class="stats-meta"><span><b class="stat-count">${total}</b> players</span><span>${qualNote}</span></div>`;
+}
+function rankBadge(i){return `<span class="rank ${i<3?"r"+(i+1):""}">${i+1}</span>`;}
+function filterStats(el){
+ const tools=el.closest(".stats-tools"), q=tools.querySelector("input").value.trim().toLowerCase(), team=tools.querySelectorAll("select")[0].value;
+ let shown=0;
+ document.querySelectorAll("tbody .stat-row").forEach(r=>{
+  const ok=(!q||r.dataset.name.includes(q))&&(!team||r.dataset.team===team);
+  r.style.display=ok?"":"none"; if(ok)shown++;
+ });
+ const c=document.querySelector(".stat-count"); if(c)c.textContent=shown;
+ const nr=document.querySelector(".no-results"); if(nr)nr.style.display=shown?"none":"block";
+}
+function sortStats(sel){
+ const key=sel.value, tbody=document.querySelector("tbody"); if(!tbody)return;
+ const rows=[...tbody.querySelectorAll(".stat-row")];
+ const dir=key==="econ"||key==="bavg"||key==="bsr"?1:-1;
+ rows.sort((a,b)=>dir*((parseFloat(a.dataset[key])||0)-(parseFloat(b.dataset[key])||0)));
+ rows.forEach((r,i)=>{tbody.appendChild(r);const rk=r.querySelector(".rank");if(rk){rk.textContent=i+1;rk.className="rank "+(i<3?"r"+(i+1):"");}});
+}
+function statsTable(head,rows,cls){
+ return `<div class="card ${cls}"><div class="scroll"><table><thead><tr>${head.map(h=>`<th class="${h[1]?"num":""}">${h[0]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><div class="no-results">No players match your search.</div></div></div>`;
+}
 function viewBatting(){
- const rows=battingAgg().sort((a,b)=>b.runs-a.runs||b.sr-a.sr).map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num">${p.inn}</td><td class="num">${p.no}</td><td class="num pts">${p.runs}</td><td class="num">${p.hs}${p.hsNo?"*":""}</td><td class="num">${fmt(p.avg)}</td><td class="num">${p.balls}</td><td class="num">${p.sr}</td><td class="num">${p.fours}</td><td class="num">${p.sixes}</td><td class="num">${p.fifties}</td><td class="num">${p.hundreds}</td><td class="num">${p.ducks}</td></tr>`).join("");
- return `<section><h2><span class="bar"></span>Batting Statistics</h2><div class="hint">Most runs, average, strike rate, boundaries, fifties, centuries and ducks.</div>
- ${tableHTML([["#"],["Batter"],["Inn",1],["NO",1],["Runs",1],["HS",1],["Avg",1],["Balls",1],["SR",1],["4s",1],["6s",1],["50s",1],["100s",1],["Ducks",1]],rows,"bat-table")}</section>`;
+ const data=battingAgg().sort((a,b)=>b.runs-a.runs||b.sr-a.sr);
+ const rows=data.map((p,i)=>`<tr class="stat-row ${i===0?"lead":""}" data-name="${esc(p.name.toLowerCase())}" data-team="${p.team}" data-runs="${p.runs}" data-avg="${p.avg}" data-sr="${p.sr}" data-fours="${p.fours}" data-sixes="${p.sixes}"><td>${rankBadge(i)}</td><td>${pname(p.name)}${p.balls>=10?'<span class="qbadge" title="Qualified: 10+ balls faced">Q</span>':""}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num pts">${p.runs}</td><td class="num">${p.hs}${p.hsNo?"*":""}</td><td class="num">${fmt(p.avg)}</td><td class="num">${p.sr}</td><td class="num">${p.fours}</td><td class="num">${p.sixes}</td><td class="num">${p.inn}</td><td class="num">${p.no}</td><td class="num">${p.balls}</td><td class="num">${p.fifties}</td><td class="num">${p.hundreds}</td><td class="num">${p.ducks}</td></tr>`).join("");
+ return `<section><h2><span class="bar"></span>Batting Statistics</h2><div class="hint">Premium batting leaderboard. Scroll sideways for innings, balls, fifties, centuries and ducks. Tap a player for the full profile.</div>
+ ${statsTabs("batting")}
+ ${statsTools(data.length,[["runs","Runs"],["avg","Average"],["sr","Strike Rate"],["fours","Fours"],["sixes","Sixes"]],"Q = qualified for strike-rate ranking (10+ balls faced)")}
+ ${statsTable([["#"],["Player"],["Runs",1],["HS",1],["Average",1],["Strike Rate",1],["4s",1],["6s",1],["Inn",1],["NO",1],["Balls",1],["50s",1],["100s",1],["Ducks",1]],rows,"bat-table")}</section>`;
 }
 function viewBowling(){
- const rows=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ).map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num">${p.inn}</td><td class="num">${p.overs}</td><td class="num">${p.maidens}</td><td class="num">${p.runs}</td><td class="num pts">${p.wickets}</td><td class="num">${p.best}</td><td class="num">${fmt(p.econ)}</td><td class="num">${p.wickets?fmt(p.avg):"—"}</td><td class="num">${p.wickets?fmt(p.sr,1):"—"}</td><td class="num">${p.h3}</td><td class="num">${p.h4}</td><td class="num">${p.h5}</td></tr>`).join("");
- return `<section><h2><span class="bar"></span>Bowling Statistics</h2><div class="hint">Most wickets, best figures, economy, average, strike rate and hauls.</div>
- ${tableHTML([["#"],["Bowler"],["Inn",1],["Overs",1],["Mdns",1],["Runs",1],["Wkts",1],["Best",1],["Econ",1],["Avg",1],["SR",1],["3W",1],["4W",1],["5W",1]],rows,"bowl-table")}</section>`;
+ const data=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ);
+ const rows=data.map((p,i)=>`<tr class="stat-row ${i===0?"lead":""}" data-name="${esc(p.name.toLowerCase())}" data-team="${p.team}" data-wickets="${p.wickets}" data-econ="${p.econ}" data-bavg="${p.wickets?p.avg:999}" data-bsr="${p.wickets?p.sr:999}"><td>${rankBadge(i)}</td><td>${pname(p.name)}${p.balls>=6?'<span class="qbadge" title="Qualified: 1+ over bowled">Q</span>':""}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num pts">${p.wickets}</td><td class="num">${p.best}</td><td class="num">${fmt(p.econ)}</td><td class="num">${p.wickets?fmt(p.avg):"—"}</td><td class="num">${p.wickets?fmt(p.sr,1):"—"}</td><td class="num">${p.inn}</td><td class="num">${p.overs}</td><td class="num">${p.maidens}</td><td class="num">${p.runs}</td><td class="num">${p.h3}</td><td class="num">${p.h4}</td><td class="num">${p.h5}</td></tr>`).join("");
+ return `<section><h2><span class="bar"></span>Bowling Statistics</h2><div class="hint">Premium bowling leaderboard. Scroll sideways for innings, overs, maidens, runs and hauls. Tap a player for the full profile.</div>
+ ${statsTabs("bowling")}
+ ${statsTools(data.length,[["wickets","Wickets"],["econ","Economy"],["bavg","Average"],["bsr","Strike Rate"]],"Q = qualified for economy ranking (1+ over bowled)")}
+ ${statsTable([["#"],["Player"],["Wkts",1],["Best",1],["Economy",1],["Average",1],["Strike Rate",1],["Inn",1],["Overs",1],["Mdns",1],["Runs",1],["3W",1],["4W",1],["5W",1]],rows,"bowl-table")}</section>`;
 }
 function viewFielding(){
- const rows=fieldingAgg().map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num pts">${p.total}</td><td class="num">${p.catches}</td><td class="num">${p.runouts}</td><td class="num">${p.stumpings}</td></tr>`).join("");
- return `<section><h2><span class="bar"></span>Fielding Statistics</h2><div class="hint">Catches, run outs and stumpings, read from dismissal details.</div>
- ${tableHTML([["#"],["Fielder"],["Total",1],["Catches",1],["Run Outs",1],["Stumpings",1]],rows||'<tr><td colspan="6">No fielding dismissals yet.</td></tr>')}</section>`;
+ const data=fieldingAgg();
+ const rows=data.map((p,i)=>`<tr class="stat-row ${i===0?"lead":""}" data-name="${esc(p.name.toLowerCase())}" data-team="${p.team}" data-total="${p.total}" data-catches="${p.catches}" data-runouts="${p.runouts}" data-stumpings="${p.stumpings}"><td>${rankBadge(i)}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num pts">${p.total}</td><td class="num">${p.catches}</td><td class="num">${p.runouts}</td><td class="num">${p.stumpings}</td></tr>`).join("");
+ return `<section><h2><span class="bar"></span>Fielding Statistics</h2><div class="hint">Catches, run outs and stumpings, read from dismissal details. Tap a player for the full profile.</div>
+ ${statsTabs("fielding")}
+ ${statsTools(data.length,[["total","Total"],["catches","Catches"],["runouts","Run Outs"],["stumpings","Stumpings"]],"")}
+ ${statsTable([["#"],["Player"],["Total",1],["Catches",1],["Run Outs",1],["Stumpings",1]],rows||'<tr><td colspan="6">No fielding dismissals yet.</td></tr>',"field-table")}</section>`;
+}
+function viewAllRounders(){
+ const bat=battingAgg(),bowl=bowlingAgg(),field=fieldingAgg();
+ const data=allPlayers().map(n=>{
+  const b=bat.find(x=>x.name===n),w=bowl.find(x=>x.name===n),f=field.find(x=>x.name===n);
+  return {name:n,team:playerTeam(n),played:!!(b||w),runs:b?b.runs:0,hs:b?b.hs+(b.hsNo?"*":""):"—",wkts:w?w.wickets:0,best:w?w.best:"—",field:f?f.total:0,pts:(b?b.runs:0)+(w?w.wickets*20:0)};
+ }).filter(p=>p.played).sort((a,b)=>b.pts-a.pts||b.runs-a.runs);
+ const rows=data.map((p,i)=>`<tr class="stat-row ${i===0?"lead":""}" data-name="${esc(p.name.toLowerCase())}" data-team="${p.team}" data-pts="${p.pts}" data-runs="${p.runs}" data-wickets="${p.wkts}"><td>${rankBadge(i)}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num pts">${p.pts}</td><td class="num">${p.runs}</td><td class="num">${p.hs}</td><td class="num">${p.wkts}</td><td class="num">${p.best}</td><td class="num">${p.field}</td></tr>`).join("");
+ return `<section><h2><span class="bar"></span>All-Rounder Statistics</h2><div class="hint">All-rounder points = runs + 20 per wicket, the same calculation used in Leaderboards. Tap a player for the full profile.</div>
+ ${statsTabs("allrounders")}
+ ${statsTools(data.length,[["pts","Points"],["runs","Runs"],["wickets","Wickets"]],"")}
+ ${statsTable([["#"],["Player"],["Points",1],["Runs",1],["HS",1],["Wkts",1],["Best",1],["Fielding",1]],rows,"allround-table")}</section>`;
 }
 function viewRecords(){
  const rows=records().map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("");
@@ -743,7 +828,7 @@ function closeModal(){$("#modal").classList.remove("open");}
 
 /* ============ RENDER ============ */
 const VIEWS={dashboard:viewDashboard,matches:viewMatches,points:viewPoints,teams:viewTeams,players:viewPlayers,
- batting:viewBatting,bowling:viewBowling,fielding:viewFielding,records:viewRecords,leaderboards:viewLeaderboards,
+ batting:viewBatting,bowling:viewBowling,fielding:viewFielding,allrounders:viewAllRounders,records:viewRecords,leaderboards:viewLeaderboards,
  fixtures:viewFixtures,centre:viewCentre};
 function render(){
  $("#mainNav").innerHTML=NAV.map(n=>`<button class="${route===n[0]?"on":""}" onclick="go('${n[0]}')">${n[1]}</button>`).join("");
