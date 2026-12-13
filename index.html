@@ -295,6 +295,17 @@ input,select,textarea{font-size:16px;min-width:0}
 .cb-table .pname{color:var(--gold);font-weight:800;font-size:15px;white-space:nowrap}
 .cb-table td.pts{color:var(--ink);font-weight:900;font-size:16px}
 @media(max-width:640px){.cb-table th:nth-child(1),.cb-table td:nth-child(1){min-width:205px;width:205px}}
+
+/* ===== dense first-look stats columns on mobile ===== */
+@media(max-width:640px){
+ .cb-table table{min-width:640px}
+ .cb-table th,.cb-table td{padding:11px 6px;font-size:14px}
+ .cb-table th{font-size:11px}
+ .cb-table th:nth-child(1),.cb-table td:nth-child(1){min-width:152px;width:152px;padding-left:10px}
+ .cb-table .pname{font-size:14px}
+ .cb-table td.num,.cb-table th.num{min-width:54px}
+ .cb-table td.pts{font-size:15px}
+}
 </style>
 </head>
 <body>
