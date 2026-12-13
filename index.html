@@ -273,6 +273,17 @@ input,select,textarea{font-size:16px;min-width:0}
 .bat-table th:nth-child(1),.bat-table td:nth-child(1),.bowl-table th:nth-child(1),.bowl-table td:nth-child(1){width:52px;min-width:52px}
 .bat-table th:nth-child(2),.bat-table td:nth-child(2),.bowl-table th:nth-child(2),.bowl-table td:nth-child(2){left:52px}
 .no-results{display:none;padding:18px;text-align:center;color:var(--muted)}
+
+/* ===== Cricbuzz-style text arrangement for stats tables ===== */
+.cb-table thead th,.cb-table th{background:var(--card2);color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line);padding:10px 12px}
+.cb-table td{padding:9px 12px;font-size:14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cb-table td.num,.cb-table th.num{text-align:left}
+.cb-table td:last-child,.cb-table th:last-child{text-align:right}
+.cb-table tr.lead td{background:transparent}
+.cb-table tr.lead td:first-child{border-left:0}
+.cb-table .pname{font-weight:700;white-space:nowrap}
+.cb-table .team-abbr{color:var(--muted);font-size:12px;white-space:nowrap}
+.bat-table td:nth-child(2),.bowl-table td:nth-child(2){min-width:230px}
 </style>
 </head>
 <body>
@@ -660,19 +671,19 @@ function statsTable(head,rows,cls){
  return `<div class="card ${cls}"><div class="scroll"><table><thead><tr>${head.map(h=>`<th class="${h[1]?"num":""}">${h[0]}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table><div class="no-results">No players match your search.</div></div></div>`;
 }
 function viewBatting(){
- const rows=battingAgg().sort((a,b)=>b.runs-a.runs||b.sr-a.sr).map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num">${p.inn}</td><td class="num">${p.no}</td><td class="num pts">${p.runs}</td><td class="num">${p.hs}${p.hsNo?"*":""}</td><td class="num">${fmt(p.avg)}</td><td class="num">${p.balls}</td><td class="num">${p.sr}</td><td class="num">${p.fours}</td><td class="num">${p.sixes}</td><td class="num">${p.fifties}</td><td class="num">${p.hundreds}</td><td class="num">${p.ducks}</td></tr>`).join("");
+ const rows=battingAgg().sort((a,b)=>b.runs-a.runs||b.sr-a.sr).map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)} <span class="team-abbr">(${esc(teamName(p.team).replace("EJ ",""))})</span></td><td class="num">${p.inn}</td><td class="num">${p.no}</td><td class="num pts">${p.runs}</td><td class="num">${p.hs}${p.hsNo?"*":""}</td><td class="num">${fmt(p.avg)}</td><td class="num">${p.balls}</td><td class="num">${p.sr}</td><td class="num">${p.fours}</td><td class="num">${p.sixes}</td><td class="num">${p.fifties}</td><td class="num">${p.hundreds}</td><td class="num">${p.ducks}</td></tr>`).join("");
  return `<section><h2><span class="bar"></span>Batting Statistics</h2><div class="hint">Most runs, average, strike rate, boundaries, fifties, centuries and ducks.</div>
- ${tableHTML([["#"],["Batter"],["Inn",1],["NO",1],["Runs",1],["HS",1],["Avg",1],["Balls",1],["SR",1],["4s",1],["6s",1],["50s",1],["100s",1],["Ducks",1]],rows,"bat-table")}</section>`;
+ ${tableHTML([["#"],["Batter"],["Inn",1],["NO",1],["Runs",1],["HS",1],["Avg",1],["Balls",1],["SR",1],["4s",1],["6s",1],["50s",1],["100s",1],["Ducks",1]],rows,"bat-table cb-table")}</section>`;
 }
 function viewBowling(){
- const rows=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ).map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num">${p.inn}</td><td class="num">${p.overs}</td><td class="num">${p.maidens}</td><td class="num">${p.runs}</td><td class="num pts">${p.wickets}</td><td class="num">${p.best}</td><td class="num">${fmt(p.econ)}</td><td class="num">${p.wickets?fmt(p.avg):"—"}</td><td class="num">${p.wickets?fmt(p.sr,1):"—"}</td><td class="num">${p.h3}</td><td class="num">${p.h4}</td><td class="num">${p.h5}</td></tr>`).join("");
+ const rows=bowlingAgg().sort((a,b)=>b.wickets-a.wickets||a.econ-b.econ).map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)} <span class="team-abbr">(${esc(teamName(p.team).replace("EJ ",""))})</span></td><td class="num">${p.inn}</td><td class="num">${p.overs}</td><td class="num">${p.maidens}</td><td class="num">${p.runs}</td><td class="num pts">${p.wickets}</td><td class="num">${p.best}</td><td class="num">${fmt(p.econ)}</td><td class="num">${p.wickets?fmt(p.avg):"—"}</td><td class="num">${p.wickets?fmt(p.sr,1):"—"}</td><td class="num">${p.h3}</td><td class="num">${p.h4}</td><td class="num">${p.h5}</td></tr>`).join("");
  return `<section><h2><span class="bar"></span>Bowling Statistics</h2><div class="hint">Most wickets, best figures, economy, average, strike rate and hauls.</div>
- ${tableHTML([["#"],["Bowler"],["Inn",1],["Overs",1],["Mdns",1],["Runs",1],["Wkts",1],["Best",1],["Econ",1],["Avg",1],["SR",1],["3W",1],["4W",1],["5W",1]],rows,"bowl-table")}</section>`;
+ ${tableHTML([["#"],["Bowler"],["Inn",1],["Overs",1],["Mdns",1],["Runs",1],["Wkts",1],["Best",1],["Econ",1],["Avg",1],["SR",1],["3W",1],["4W",1],["5W",1]],rows,"bowl-table cb-table")}</section>`;
 }
 function viewFielding(){
- const rows=fieldingAgg().map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num pts">${p.total}</td><td class="num">${p.catches}</td><td class="num">${p.runouts}</td><td class="num">${p.stumpings}</td></tr>`).join("");
+ const rows=fieldingAgg().map((p,i)=>`<tr class="${i===0?"lead":""}"><td>${i+1}</td><td>${pname(p.name)} <span class="team-abbr">(${esc(teamName(p.team).replace("EJ ",""))})</span></td><td class="num pts">${p.total}</td><td class="num">${p.catches}</td><td class="num">${p.runouts}</td><td class="num">${p.stumpings}</td></tr>`).join("");
  return `<section><h2><span class="bar"></span>Fielding Statistics</h2><div class="hint">Catches, run outs and stumpings, read from dismissal details.</div>
- ${tableHTML([["#"],["Fielder"],["Total",1],["Catches",1],["Run Outs",1],["Stumpings",1]],rows||'<tr><td colspan="6">No fielding dismissals yet.</td></tr>')}</section>`;
+ ${tableHTML([["#"],["Fielder"],["Total",1],["Catches",1],["Run Outs",1],["Stumpings",1]],rows||'<tr><td colspan="6">No fielding dismissals yet.</td></tr>',"field-table cb-table")}</section>`;
 }
 function viewAllRounders(){
  const bat=battingAgg(),bowl=bowlingAgg(),field=fieldingAgg();
@@ -680,7 +691,7 @@ function viewAllRounders(){
   const b=bat.find(x=>x.name===n),w=bowl.find(x=>x.name===n),f=field.find(x=>x.name===n);
   return {name:n,team:playerTeam(n),played:!!(b||w),runs:b?b.runs:0,hs:b?b.hs+(b.hsNo?"*":""):"—",wkts:w?w.wickets:0,best:w?w.best:"—",field:f?f.total:0,pts:(b?b.runs:0)+(w?w.wickets*20:0)};
  }).filter(p=>p.played).sort((a,b)=>b.pts-a.pts||b.runs-a.runs);
- const rows=data.map((p,i)=>`<tr class="stat-row ${i===0?"lead":""}" data-name="${esc(p.name.toLowerCase())}" data-team="${p.team}" data-pts="${p.pts}" data-runs="${p.runs}" data-wickets="${p.wkts}"><td>${rankBadge(i)}</td><td>${pname(p.name)}<div class="dim">${esc(teamName(p.team))}</div></td><td class="num pts">${p.pts}</td><td class="num">${p.runs}</td><td class="num">${p.hs}</td><td class="num">${p.wkts}</td><td class="num">${p.best}</td><td class="num">${p.field}</td></tr>`).join("");
+ const rows=data.map((p,i)=>`<tr class="stat-row ${i===0?"lead":""}" data-name="${esc(p.name.toLowerCase())}" data-team="${p.team}" data-pts="${p.pts}" data-runs="${p.runs}" data-wickets="${p.wkts}"><td>${rankBadge(i)}</td><td>${pname(p.name)} <span class="team-abbr">(${esc(teamName(p.team).replace("EJ ",""))})</span></td><td class="num pts">${p.pts}</td><td class="num">${p.runs}</td><td class="num">${p.hs}</td><td class="num">${p.wkts}</td><td class="num">${p.best}</td><td class="num">${p.field}</td></tr>`).join("");
  return `<section><h2><span class="bar"></span>All-Rounder Statistics</h2><div class="hint">All-rounder points = runs + 20 per wicket, the same calculation used in Leaderboards. Tap a player for the full profile.</div>
  ${statsTabs("allrounders")}
  ${statsTools(data.length,[["pts","Points"],["runs","Runs"],["wickets","Wickets"]],"")}
