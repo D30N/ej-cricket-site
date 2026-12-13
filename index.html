@@ -377,6 +377,7 @@ input,select,textarea{font-size:16px;min-width:0}
 <main id="app"></main>
 <footer>
   EJ Super League · Warwin School Ground, Vaikom · 13 Dec 2026<br>
+  <span id="onlineCount" style="display:inline-block;margin:6px 0;color:var(--green);font-weight:700">🟢 … online now</span><br>
   All statistics are auto-calculated from saved match scorecards.<br>
   <a href="https://deepakdeon.in/">deepakdeon.in</a>
 </footer>
@@ -952,6 +953,23 @@ function toggleTheme(){
  const t=localStorage.getItem("ejCricketV2Theme")||"dark";
  document.documentElement.dataset.theme=t;
  $("#themeBtn").textContent=t==="dark"?"☀️ Light":"🌙 Dark";
+ render();
+})();
+</script>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+(function(){
+ var el=document.getElementById("onlineCount"); if(!el||typeof mqtt==="undefined"){if(el)el.textContent="🟢 1 online now";return;}
+ var id=Math.random().toString(36).slice(2,10), seen={}, topic="ej-cricket-deepakdeon/presence/";
+ var client=mqtt.connect("wss://broker.hivemq.com:8884/mqtt",{clientId:"ejc-"+id,connectTimeout:8000,reconnectPeriod:5000});
+ function render(){var now=Date.now(),n=1;Object.keys(seen).forEach(function(k){if(now-seen[k]<35000)n++;else delete seen[k];});el.textContent="🟢 "+n+" online now";}
+ function beat(){if(client.connected)client.publish(topic+id,"1");}
+ client.on("connect",function(){client.subscribe(topic+"#");beat();render();});
+ client.on("message",function(t){var k=t.slice(topic.length);if(k&&k!==id){seen[k]=Date.now();render();}});
+ client.on("error",function(){render();});
+ setInterval(function(){beat();render();},10000);
+ window.addEventListener("beforeunload",function(){try{client.end(true);}catch(e){}});
  render();
 })();
 </script>
