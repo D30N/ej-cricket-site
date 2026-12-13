@@ -317,6 +317,16 @@ input,select,textarea{font-size:16px;min-width:0}
  .cb-table th:nth-child(1),.cb-table td:nth-child(1){min-width:152px;width:152px}
  .cb-table th:nth-child(n+2),.cb-table td:nth-child(n+2){width:56px;min-width:56px}
 }
+
+/* ===== neat Cricbuzz column widths, no stretched player column ===== */
+.cb-table table{width:max-content;min-width:0}
+.cb-table th:nth-child(1),.cb-table td:nth-child(1){width:210px;min-width:210px;max-width:210px;background:var(--card)}
+.cb-table thead th:nth-child(1){background:var(--card2)}
+.cb-table th:nth-child(n+2),.cb-table td:nth-child(n+2){width:64px;min-width:64px;max-width:64px}
+@media(max-width:640px){
+ .cb-table th:nth-child(1),.cb-table td:nth-child(1){width:158px;min-width:158px;max-width:158px}
+ .cb-table th:nth-child(n+2),.cb-table td:nth-child(n+2){width:58px;min-width:58px;max-width:58px}
+}
 </style>
 </head>
 <body>
