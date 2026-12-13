@@ -511,7 +511,33 @@ const SEED = {
       {name:"Vyshak",overs:1,maidens:0,runs:13,wickets:0},{name:"Rameez",overs:0.3,maidens:0,runs:4,wickets:1}],
      yetToBat:["Adhithyan KS","Anandhu T U","Vijith Vp","Shon Shon Shaj","Deependra","Abhijith Vv"],
      fow:[{wicket:1,player:"Anoop Chandran",score:32,over:"3.1"}]}]},
-  {id:"m5",time:"11:30",stage:"League",pool:"Pool 1",teamA:"royals",teamB:"rcb",status:"scheduled",toss:"",potm:"",innings:[]},
+  {id:"m5",time:"11:30",stage:"League",pool:"Pool 1",teamA:"royals",teamB:"rcb",status:"completed",toss:"",potm:"Akshai 333",
+   innings:[
+    {team:"royals",total:67,wickets:3,overs:5,extras:{total:3,b:1,lb:0,wd:1,nb:1,pen:0},
+     batting:[
+      {name:"Kannan Falcon",dismissal:"c Akshai 333 b Appu Chembu",runs:39,balls:16,fours:1,sixes:5,notOut:false,minutes:20},
+      {name:"Sajan Paul",dismissal:"c Akshai 333 b Alvin Avarachan",runs:19,balls:13,fours:0,sixes:2,notOut:false,minutes:15},
+      {name:"Ajith Thankkachan",dismissal:"c †Appu Chembu b Alvin Avarachan",runs:0,balls:1,fours:0,sixes:0,notOut:false,minutes:1},
+      {name:"Alex Raj",dismissal:"not out",runs:0,balls:0,fours:0,sixes:0,notOut:true,minutes:3},
+      {name:"Sarathkumar Pr",dismissal:"not out",runs:6,balls:1,fours:0,sixes:1,notOut:true,minutes:1}],
+     bowling:[
+      {name:"Arjun Pr",overs:1,maidens:0,runs:20,wickets:0},{name:"Akshai 333",overs:1,maidens:0,runs:3,wickets:0},
+      {name:"Arjun k s",overs:1,maidens:0,runs:12,wickets:0},{name:"Alvin Avarachan",overs:1,maidens:0,runs:3,wickets:2},
+      {name:"Appu Chembu",overs:1,maidens:0,runs:28,wickets:1}],
+     yetToBat:["Deepu","Anandhu Ashok","Amal","Adhil A"],
+     fow:[{wicket:1,player:"Sajan Paul",score:39,over:"3.5"},{wicket:2,player:"Ajith Thankkachan",score:39,over:"3.6"},{wicket:3,player:"Kannan Falcon",score:61,over:"4.5"}]},
+    {team:"rcb",total:68,wickets:2,overs:4.1,extras:{total:9,b:2,lb:0,wd:6,nb:1,pen:0},
+     batting:[
+      {name:"Rahul Falcon",dismissal:"run out (Amal)",runs:19,balls:12,fours:2,sixes:1,notOut:false,minutes:15},
+      {name:"Akshai 333",dismissal:"c Ajith Thankkachan b Sajan Paul",runs:32,balls:9,fours:0,sixes:5,notOut:false,minutes:10},
+      {name:"Arjun k s",dismissal:"not out",runs:8,balls:5,fours:0,sixes:1,notOut:true,minutes:5},
+      {name:"Alvin Avarachan",dismissal:"not out",runs:0,balls:0,fours:0,sixes:0,notOut:true,minutes:1}],
+     bowling:[
+      {name:"Sarathkumar Pr",overs:1,maidens:0,runs:16,wickets:0},{name:"Kannan Falcon",overs:1,maidens:0,runs:39,wickets:0},
+      {name:"Sajan Paul",overs:1,maidens:0,runs:8,wickets:1},{name:"Ajith Thankkachan",overs:1,maidens:0,runs:2,wickets:0},
+      {name:"Deepu",overs:0.1,maidens:0,runs:1,wickets:0}],
+     yetToBat:["Appu Chembu","Riyas","Arjun Pr","Abel P","Kashi"],
+     fow:[{wicket:1,player:"Akshai 333",score:56,over:"2.2"},{wicket:2,player:"Rahul Falcon",score:67,over:"3.6"}]}]},
   {id:"m6",time:"12:15",stage:"League",pool:"Pool 2",teamA:"giants",teamB:"csk",status:"scheduled",toss:"",potm:"",innings:[]},
   {id:"sf1",time:"Semi 1",stage:"Semi-Final",pool:"Knockout",teamA:"",teamB:"",labelA:"Pool 1 · 1st",labelB:"Pool 2 · 2nd",status:"scheduled",toss:"",potm:"",innings:[]},
   {id:"sf2",time:"Semi 2",stage:"Semi-Final",pool:"Knockout",teamA:"",teamB:"",labelA:"Pool 1 · 2nd",labelB:"Pool 2 · 1st",status:"scheduled",toss:"",potm:"",innings:[]},
@@ -658,11 +684,11 @@ function records(){
 
 /* ============ SQUADS ============ */
 const SEED_SQUAD={
- royals:[["Kannan Falcon",""],["Sajan Paul","WK"],["Ajith Thankkachan",""],["Sarathkumar Pr",""],["Alex Raj",""],["Deepu",""],["Anandhu Ashok",""],["Amal",""],["Adhil A","C"]],
+ royals:[["Kannan Falcon","C"],["Sajan Paul","WK"],["Ajith Thankkachan",""],["Sarathkumar Pr",""],["Alex Raj",""],["Deepu",""],["Anandhu Ashok",""],["Amal",""],["Adhil A",""]],
  indians:[["Praji Mammu","C"],["Unni",""],["Chacko Falcon",""],["Vinod",""],["Rohith",""],["Jishnu",""],["Karthik H",""],["Sujith Sudarshan",""],["Yadhu M",""]],
  giants:[["Ashique Antony","C"],["Sharon Unni","WK"],["Rejith dj",""],["Abdu",""],["Vineesh G",""],["Sindo",""],["Vishnu Maniyappan",""],["Siva Nandhan",""],["Aromal Attuttan",""]],
  kings:[["Anoop Chandran",""],["AKASH P S","C"],["Alwin Popy",""],["Adhithyan KS",""],["Shon Shon Shaj",""],["Anandhu T U",""],["Vijith Vp",""],["Deependra","WK"],["Abhijith Vv",""]],
- rcb:[["Rahul Falcon",""],["Akshai 333","C"],["Alvin Avarachan",""],["Arjun Pr",""],["Arjun k s",""],["Appu Chembu",""],["Riyas",""],["Abel P",""],["Kashi",""]],csk:[["Rameez",""],["Arun kuttan",""],["Mahin",""],["HariKrishnan M V",""],["Ebin Joseph","C"],["Anandhu Gopal",""],["Vyshak",""],["Jerrin Thomas",""],["Ananthakrishnan",""]]
+ rcb:[["Rahul Falcon",""],["Akshai 333","C"],["Alvin Avarachan",""],["Arjun Pr",""],["Arjun k s",""],["Appu Chembu","WK"],["Riyas",""],["Abel P",""],["Kashi",""]],csk:[["Rameez",""],["Arun kuttan",""],["Mahin",""],["HariKrishnan M V",""],["Ebin Joseph","C"],["Anandhu Gopal",""],["Vyshak",""],["Jerrin Thomas",""],["Ananthakrishnan",""]]
 };
 function squadFor(teamId){
  const map=new Map();
