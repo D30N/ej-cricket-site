@@ -370,6 +370,13 @@ html[data-theme="light"] .datelines .loc{color:#44586e}
 .role-badge{vertical-align:2px;margin-left:2px}
 
 header .datelines{border:0;text-align:left;padding:4px 0 0;margin:2px 0 0;line-height:1.45}
+
+/* ===== centred smaller popup with top-right close ===== */
+.modal{align-items:center;padding:16px;box-sizing:border-box}
+.sheet{position:relative;border-radius:18px;max-width:520px;width:100%;max-height:82vh;padding:18px 16px 14px}
+.sheet .close-x{position:absolute;top:10px;right:12px;background:transparent;border:0;font-size:18px;cursor:pointer;padding:6px;line-height:1}
+.sheet h3{padding-right:40px}
+.squad-list li{padding:7px 10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -975,7 +982,7 @@ function showSquad(teamId){
  }).join("")}</ul>`
  :`<div class="squad-empty">Squad will appear here after their first match scorecard, or send the squad names to update it.</div>`;
  $("#sheet").innerHTML=`<h3>${esc(t.name)}</h3><div class="dim">${esc(t.pool)} · ${squad.length} players · C = Captain, WK = Wicketkeeper</div>${list}
- <button class="btn ghost" onclick="closeModal()">Close</button>`;
+ <button class="close-x" onclick="closeModal()" aria-label="Close">❌</button>`;
  $("#modal").classList.add("open");
 }
 function showPlayer(name){
@@ -993,7 +1000,7 @@ function showPlayer(name){
   <div class="stat"><div class="n">${w?fmt(w.econ):"—"}</div><div class="l">Economy</div></div>
   <div class="stat"><div class="n">${f?f.total:0}</div><div class="l">Fielding Dismissals</div></div>
  </div>
- <button class="btn ghost" onclick="closeModal()">Close</button>`;
+ <button class="close-x" onclick="closeModal()" aria-label="Close">❌</button>`;
  $("#modal").classList.add("open");
 }
 function closeModal(){$("#modal").classList.remove("open");}
